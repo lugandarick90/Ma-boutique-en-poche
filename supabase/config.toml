@@ -1,0 +1,11 @@
+# Réglages des fonctions serveur (Supabase Edge Functions).
+# pay-callback est appelée par FlexPay, sans compte utilisateur : la vérification du JWT est désactivée,
+# mais la fonction contrôle un secret et revérifie chaque paiement auprès de FlexPay.
+[functions.pay-init]
+verify_jwt = true
+
+[functions.pay-check]
+verify_jwt = true
+
+[functions.pay-callback]
+verify_jwt = false

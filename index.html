@@ -141,6 +141,7 @@ dialog::backdrop{background:rgba(5,20,12,.55);backdrop-filter:blur(3px)}
 </style>
 <main class="wrap">
 <div id="inst" class="cart bak" hidden style="margin:0 0 16px"></div>
+<div id="sub" class="cart bak" hidden style="margin:0 0 16px"></div>
 <div id="upd" class="cart bak" hidden style="margin:0 0 16px"><span><b>Nouvelle version disponible.</b></span><button type="button" id="updGo">Mettre à jour</button></div>
 
 <div id="locked" class="lock" hidden><h2 style="margin-top:0">Accès en attente</h2><p>Ton compte n'a pas encore de droits dans cette boutique. Demande à l'administrateur de t'ajouter dans <b>Paramètres → Utilisateurs</b>.</p></div>
@@ -315,6 +316,40 @@ dialog::backdrop{background:rgba(5,20,12,.55);backdrop-filter:blur(3px)}
 <div id="jBody"></div>
 </section>
 
+<!-- ABONNEMENT -->
+<section class="view" id="v-abonnement" hidden>
+<h2 style="margin-top:0">Abonnement de <span id="abShop"></span></h2>
+<div class="kpis"><div class="kpi hero"><label id="abL">Statut</label><div class="big" id="abBig">—</div><small id="abSmall"></small></div></div>
+<div class="cols">
+<div>
+<h2>Choisir une formule</h2>
+<div id="abPlans"></div>
+<div id="abPay" hidden>
+<div class="form" style="margin-top:12px">
+<div class="full"><label for="abPhone">Numéro Mobile Money (M-Pesa, Airtel, Orange, Afrimoney)</label><input id="abPhone" inputmode="tel" placeholder="ex. 0812345678" autocomplete="tel"></div>
+<div class="full"><label>Payer en</label><div class="seg" id="abCur"></div></div>
+<button type="button" class="full" id="abGo">Payer</button>
+</div>
+<p class="note" style="text-align:left">Tu recevras une demande sur ton téléphone : entre ton code Mobile Money pour confirmer. L'abonnement s'active tout seul.</p>
+</div>
+<div id="abManual" hidden></div>
+<div class="msg" id="abMsg" aria-live="polite"></div>
+</div>
+<div><h2>Historique des paiements</h2><div id="abHist"></div></div>
+</div>
+</section>
+
+<div id="shopsBox" hidden role="dialog" aria-modal="true" aria-labelledby="shopsT">
+<div class="hd"><h2 id="shopsT">Mes boutiques</h2><p id="shopsSub">Choisis la boutique à ouvrir sur ce téléphone</p></div>
+<div class="bd">
+<div id="shopsList"></div>
+<h3>Nouvelle boutique</h3>
+<form class="form" id="shopNew" autocomplete="off"><div class="full"><label for="shopName2">Nom de la boutique</label><input id="shopName2" maxlength="80" required placeholder="ex. Boutique Mama Neema — Kinshasa"></div><button type="submit" class="full">Créer la boutique</button></form>
+<p class="note" id="shopNewNote" style="text-align:left"></p>
+<div class="msg" id="shopsMsg" aria-live="polite"></div>
+<div class="links"><button type="button" id="shopsOut">Se déconnecter</button></div>
+</div></div>
+
 <!-- PARAMETRES -->
 <section class="view" id="v-params" hidden>
 <div class="cols">
@@ -371,8 +406,12 @@ dialog::backdrop{background:rgba(5,20,12,.55);backdrop-filter:blur(3px)}
 #pin[hidden]{display:none}
 #pin .hd,#auth .hd{background:#1f5130;color:#fff6df;padding:calc(28px + env(safe-area-inset-top)) 20px 28px;text-align:center}
 #pin .hd{padding-bottom:0}
-#auth{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto}
-#auth[hidden]{display:none}
+#auth,#shopsBox{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto}
+#auth[hidden],#shopsBox[hidden]{display:none}
+#shopsBox .hd{background:#1f5130;color:#fff6df;padding:calc(28px + env(safe-area-inset-top)) 20px 28px;text-align:center}#shopsBox .hd h2{font-size:30px;color:#fff6df;margin:0}#shopsBox .hd p{color:#e8c77a;margin:6px 0 0}
+#shopsBox .bd{max-width:480px;width:100%;margin:0 auto;padding:22px 20px 40px}#shopsBox .links{display:flex;flex-direction:column;margin-top:14px}#shopsBox .links button{background:transparent;color:var(--gd);box-shadow:none;text-decoration:underline}
+.shopb{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:none;padding:14px 16px;margin-bottom:10px;min-height:64px}
+.plan{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:none;padding:14px 16px;margin-bottom:10px;min-height:64px}.plan[aria-pressed=true]{border-color:#c2541c;box-shadow:0 0 0 3px rgba(194,84,28,.25)}.plan b.big{font-size:22px}
 #auth .hd h2{font-size:30px;color:#fff6df;margin:0}#auth .hd p{color:#e8c77a;margin:6px 0 0}
 #auth .bd{max-width:420px;width:100%;margin:0 auto;padding:22px 20px 40px}
 #auth .links{display:flex;flex-direction:column;gap:8px;margin-top:14px}
@@ -441,12 +480,12 @@ const CHCATS=['Salaires','Loyer','Électricité / eau','Transport','Taxes et imp
 const PERMS={vendre:'Vendre',ventes:'Voir les ventes',annuler:'Annuler une vente',stock:'Gérer le stock',achats:'Achats',clients:'Clients et encaissements',fournisseurs:'Fournisseurs',charges:'Charges',finances:'Résultats et projections',rapport:'Rapport journalier',params:'Paramètres et utilisateurs'};
 const ALL=Object.keys(PERMS);
 const ROLES={Administrateur:ALL,Gérant:ALL.filter(p=>p!=='params'),Vendeur:['vendre','ventes','clients'],Magasinier:['stock','achats','fournisseurs'],Comptable:['ventes','charges','finances','rapport']};
-const VIEWS=[['accueil','Tableau de bord',null],['vendre','Vendre','vendre'],['ventes','Ventes','ventes'],['stock','Stock',null],['achats','Achats','achats'],['clients','Clients','clients'],['fournisseurs','Fournisseurs','fournisseurs'],['charges','Charges','charges'],['resultats','Résultats','finances'],['rapport','Rapport du jour','rapport'],['params','Paramètres','params']];
+const VIEWS=[['accueil','Tableau de bord',null],['vendre','Vendre','vendre'],['ventes','Ventes','ventes'],['stock','Stock',null],['achats','Achats','achats'],['clients','Clients','clients'],['fournisseurs','Fournisseurs','fournisseurs'],['charges','Charges','charges'],['resultats','Résultats','finances'],['rapport','Rapport du jour','rapport'],['abonnement','Abonnement','params'],['params','Paramètres','params']];
 const COLS=['produits','clients','fournisseurs','ventes','achats','paiements','charges','config','employes'];
 
 const S={};COLS.forEach(c=>S[c]={});
 let db=null,user=null,me=null,owner=false,online=false,myPerms=new Set(),names={};
-const cfg=()=>Object.assign({nom:'Ma boutique en poche',adresse:'',tel:'',rccm:'',taux:2800,pied:'Merci pour votre confiance !',wa:''},S.config.main||{});
+const cfg=()=>Object.assign({nom:(typeof shop!=='undefined'&&shop?.name)||'Ma boutique en poche',adresse:'',tel:'',rccm:'',taux:2800,pied:'Merci pour votre confiance !',wa:''},S.config.main||{});
 const can=p=>myPerms.has(p);
 let cart=[],acart=[],mode='cash',dev='USD',editP=null,payCli=null,payFour=null,curInv=null,view='accueil';
 
@@ -461,7 +500,7 @@ $('today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day
    Chaque modification part dans une file d'attente envoyée dès que le réseau est là. */
 const CONF=window.POCHE_CONFIG||{};
 const cloudOn=!!(CONF.supabaseUrl&&CONF.supabaseAnonKey&&window.supabase?.createClient);
-let sb=null,session=null,queue=[],lastSync='',syncing=false,syncErr='',ns='local',saveT=null,kickT=null,chan=null;
+let sb=null,session=null,shop=null,shops=[],queue=[],lastSync='',syncing=false,syncErr='',ns='local',saveT=null,kickT=null,chan=null;
 const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('ma-boutique-en-poche',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const tx=async(mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction('kv',mode),r=fn(t.objectStore('kv'));t.oncomplete=()=>res(r?.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
   return {get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k))}})();
@@ -490,7 +529,7 @@ function applyRow(r){
 async function pull(){
   const since=lastSync?new Date(Date.parse(lastSync)-120000).toISOString():'1970-01-01T00:00:00Z';let off=0,changed=false;
   for(;;){
-    const {data,error}=await sb.from('docs').select('col,id,data,deleted,updated_at').eq('owner',session.user.id).gte('updated_at',since).order('updated_at').range(off,off+999);
+    const {data,error}=await sb.from('docs').select('col,id,data,deleted,updated_at').eq('shop_id',shop.id).gte('updated_at',since).order('updated_at').range(off,off+999);
     if(error)throw error;
     for(const r of data)changed=applyRow(r)||changed;
     if(data.length<1000)break;off+=1000;
@@ -498,30 +537,36 @@ async function pull(){
   return changed;
 }
 async function sync(){
-  if(!sb||!session||syncing)return syncNote();
+  if(!sb||!session||!shop||syncing)return syncNote();
   if(!navigator.onLine){syncErr='';return syncNote()}
   syncing=true;syncNote();
   try{
     while(queue.length){
       const batch=queue.slice(0,200);
-      const {error}=await sb.from('docs').upsert(batch.map(q=>({owner:session.user.id,col:q.col,id:q.id,data:q.data,deleted:q.deleted})),{onConflict:'owner,col,id'});
+      const {error}=await sb.from('docs').upsert(batch.map(q=>({shop_id:shop.id,col:q.col,id:q.id,data:q.data,deleted:q.deleted})),{onConflict:'shop_id,col,id'});
       if(error)throw error;
       queue=queue.filter(q=>!batch.includes(q));schedule();
     }
-    if(await pull()){schedule();computePerms();render()}
+    const ch=await pull();
+    const sr=await sb.from('shops').select('*').eq('id',shop.id).maybeSingle();if(sr.data){shop=sr.data;cacheShops()}
+    if(ch)schedule();computePerms();render();
     syncErr='';try{localStorage.setItem('poche-synced-'+ns,String(Date.now()))}catch(e){}
-  }catch(e){syncErr=(e&&e.message)||'réseau indisponible'}
+  }catch(e){syncErr=(e?.code==='42501'||/row-level security/i.test(e?.message||''))?'abonnement expiré : paye pour envoyer tes nouvelles opérations':((e&&e.message)||'réseau indisponible')}
   syncing=false;syncNote();
   if(queue.length&&!syncErr)kick();
 }
 function subscribe(){
-  if(!sb||!session)return;if(chan)sb.removeChannel(chan);
-  chan=sb.channel('docs-'+session.user.id).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'owner=eq.'+session.user.id},p=>{if(applyRow(p.new)){schedule();computePerms();if(document.activeElement?.tagName!=='INPUT')render()}}).subscribe();
+  if(chan){sb.removeChannel(chan);chan=null}
+  if(!sb||!session||!shop)return;const sid=shop.id;
+  chan=sb.channel('shop-'+sid)
+   .on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'shop_id=eq.'+sid},p=>{if(shop?.id===sid&&applyRow(p.new)){schedule();computePerms();if(document.activeElement?.tagName!=='INPUT')render()}})
+   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'shops',filter:'id=eq.'+sid},p=>{if(shop?.id===sid&&p.new?.id){shop={...shop,...p.new};cacheShops();computePerms();render()}})
+   .subscribe();
 }
 function syncNote(){
   let t,err=false;const n=queue.length;
   if(ns==='local')t='Mode local : les données restent sur ce téléphone. Fais des sauvegardes régulières.';
-  else if(!session)t='Session expirée : reconnecte-toi pour synchroniser'+(n?' ('+n+' modification(s) en attente).':'.'),err=true;
+  else if(!session||!shop)t='Session expirée : reconnecte-toi pour synchroniser'+(n?' ('+n+' modification(s) en attente).':'.'),err=true;
   else if(!navigator.onLine)t='Hors connexion : tu peux continuer à vendre.'+(n?' '+n+' modification(s) seront envoyées au retour du réseau.':'');
   else if(syncing)t='Synchronisation…';
   else if(syncErr)t='Synchronisation impossible pour le moment ('+syncErr+'). Nouvel essai automatique.'+(n?' '+n+' modification(s) en attente.':''),err=true;
@@ -544,13 +589,13 @@ const BK='poche-lastbackup';
 
 /* ---------- navigation ---------- */
 function buildNav(){
-  $('nav').innerHTML=VIEWS.map(([v,l,p])=>`<button role="tab" data-v="${v}" ${p&&!can(p)?'hidden':''} aria-selected="${v===view}">${l}</button>`).join('');
+  $('nav').innerHTML=VIEWS.map(([v,l,p])=>`<button role="tab" data-v="${v}" ${(p&&!can(p))||(v==='abonnement'&&ns==='local')?'hidden':''} aria-selected="${v===view}">${l}</button>`).join('');
   const none=myPerms.size===0;$('locked').hidden=!none||!settledOnce||Object.keys(S.employes).length>0;
   if(none)document.querySelectorAll('.view').forEach(s=>s.hidden=true);else show(view);
 }
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
 function show(v){
-  const ok=VIEWS.find(x=>x[0]===v);if(!ok||(ok[2]&&!can(ok[2])))v='accueil';
+  const ok=VIEWS.find(x=>x[0]===v);if(!ok||(ok[2]&&!can(ok[2]))||(v==='abonnement'&&ns==='local'))v='accueil';
   view=v;
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v||myPerms.size===0);
@@ -585,7 +630,7 @@ const bars=(rows,fmt=usd,cls='')=>{const mx=Math.max(1,...rows.map(r=>Math.abs(r
 function render(){
   const c=cfg();
   $('shopName').textContent=c.nom;drawLogo(c);$('rateTop').textContent='1 $ = '+fc(c.taux);
-  const r={accueil:rAccueil,vendre:rVendre,ventes:rVentes,stock:rStock,achats:rAchats,clients:rClients,fournisseurs:rFour,charges:rCharges,resultats:rRes,rapport:rRapport,params:rParams}[view];
+  const r={accueil:rAccueil,vendre:rVendre,ventes:rVentes,stock:rStock,achats:rAchats,clients:rClients,fournisseurs:rFour,charges:rCharges,resultats:rRes,rapport:rRapport,abonnement:rAbo,params:rParams}[view];
   if(r&&myPerms.size)r();
 }
 function rAccueil(){
@@ -889,6 +934,7 @@ function computePerms(){
   if(curEmp&&!S.employes[curEmp.id])curEmp=null;
   if(curEmp)curEmp=S.employes[curEmp.id];
   myPerms=hasEmp?(curEmp?new Set((curEmp.perms||[]).filter(p=>base.has(p))):new Set()):base;
+  if(!subOK())myPerms=new Set([...myPerms].filter(p=>RO_PERMS.includes(p)));
   $('lockBtn').hidden=!hasEmp;
   $('whoName').textContent=curEmp?curEmp.nom+' · '+(curEmp.role||''):ns==='local'?'Mode local':'Propriétaire';
   if(settledOnce&&hasEmp&&!curEmp)showLock();
@@ -995,26 +1041,124 @@ $('bRestore').onclick=once(async()=>{
   if(curEmp&&!S.employes[curEmp.id])curEmp=null;computePerms();render();flash('bMsg','Restauration terminée : '+tot+' élément(s) traité(s).');
 });
 
+/* ABONNEMENT : état de la boutique ouverte */
+const RO_PERMS=['ventes','finances','rapport','params'];
+function subState(){
+  if(ns==='local'||!shop)return {k:'local'};
+  const now=Date.now(),t=Date.parse(shop.trial_ends||0),p=shop.paid_until?Date.parse(shop.paid_until):0;
+  if(shop.blocked)return {k:'blocked'};
+  if(p>now&&p>=t)return {k:'paid',until:p};
+  if(t>now)return {k:'trial',until:Math.max(t,p)};
+  return {k:'expired'};
+}
+const subOK=()=>['local','paid','trial'].includes(subState().k);
+const daysLeft=u=>Math.max(0,Math.ceil((u-Date.now())/864e5));
+const dday=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+function rSub(){
+  const b=$('sub'),s=subState();let h='';
+  if(s.k==='expired')h=`<span><b>Abonnement expiré.</b> Tes données sont gardées et consultables, mais tu ne peux plus vendre ni modifier. Paye pour continuer.</span><button type="button" data-goabo="1">Payer maintenant</button>`;
+  else if(s.k==='blocked')h=`<span><b>Boutique suspendue.</b> Contacte le service client de l'application.</span>`;
+  else if(s.k==='trial')h=`<span><b>Essai gratuit :</b> ${daysLeft(s.until)} jour(s) restant(s), jusqu'au ${dday(s.until)}.</span><button type="button" class="ghost" data-goabo="1">S'abonner</button>`;
+  else if(s.k==='paid'&&daysLeft(s.until)<=5)h=`<span><b>Ton abonnement se termine dans ${daysLeft(s.until)} jour(s)</b> (le ${dday(s.until)}).</span><button type="button" data-goabo="1">Renouveler</button>`;
+  b.hidden=!h;b.innerHTML=h;b.style.borderColor=s.k==='expired'||s.k==='blocked'?'var(--red)':'';
+}
+const _render=render;render=function(){_render();rSub()};
+
+let abData=null,abPlan=null,abCur='USD',abBusy=false,abLoadT=0;
+async function loadAbo(force){
+  if(!sb||!session||!shop||!navigator.onLine)return;
+  if(!force&&abData&&Date.now()-abLoadT<30000)return;
+  abLoadT=Date.now();
+  try{
+    const [st,pl,py]=await Promise.all([
+      sb.from('app_settings').select('*').eq('id',1).maybeSingle(),
+      sb.from('plans').select('*').eq('active',true).order('sort'),
+      sb.from('payments').select('*').eq('shop_id',shop.id).order('created_at',{ascending:false}).limit(30)
+    ]);
+    abData={settings:st.data||{},plans:pl.data||[],payments:py.data||[]};
+    if(!abPlan||!abData.plans.some(p=>p.id===abPlan))abPlan=abData.plans[0]?.id||null;
+  }catch(e){}
+  if(view==='abonnement')rAbo(true);
+}
+function rAbo(fromLoad){
+  if(!fromLoad)loadAbo();
+  const s=subState();$('abShop').textContent=shop?.name||'';
+  const lab={paid:'Abonnement actif',trial:'Essai gratuit',expired:'Abonnement expiré',blocked:'Boutique suspendue',local:'Mode local'}[s.k];
+  $('abL').textContent=lab;
+  $('abBig').textContent=s.until?daysLeft(s.until)+' jour(s)':s.k==='expired'?'Expiré':'—';
+  $('abSmall').textContent=s.until?'jusqu\'au '+dday(s.until):s.k==='expired'?'Choisis une formule pour réactiver la boutique.':'';
+  if(!navigator.onLine&&!abData){$('abPlans').innerHTML='<p class="empty">Connecte-toi à internet pour voir les formules.</p>';$('abPay').hidden=$('abManual').hidden=true;$('abHist').innerHTML='';return}
+  if(!abData){$('abPlans').innerHTML='<p class="empty">Chargement…</p>';return}
+  const {settings:st,plans,payments}=abData,rate=+st.usd_to_cdf||2800;
+  $('abPlans').innerHTML=plans.length?plans.map(p=>`<button type="button" class="plan" data-plan="${esc(p.id)}" aria-pressed="${p.id===abPlan}"><span><b>${esc(p.name)}</b><small style="display:block;color:var(--mute)">${esc(p.description||'')} · ${p.period_days} jours</small></span><span style="text-align:right"><b class="big">${usd(+p.price_usd)}</b><small style="display:block;color:var(--mute)">${fc(+p.price_usd*rate)}</small></span></button>`).join(''):'<p class="empty">Aucune formule disponible pour le moment. Contacte le service client.</p>';
+  const plan=plans.find(p=>p.id===abPlan);
+  $('abPay').hidden=!plan||!st.payments_enabled;
+  $('abCur').innerHTML=[['USD','Dollars ($)'],['CDF','Francs (FC)']].map(([k,l])=>`<button type="button" data-abcur="${k}" aria-pressed="${k===abCur}">${l}</button>`).join('');
+  if(plan)$('abGo').textContent='Payer '+(abCur==='CDF'?fc(+plan.price_usd*rate):usd(+plan.price_usd));
+  if(!$('abPhone').value)$('abPhone').value=lsGet('poche-paytel')||'';
+  const man=!!plan&&!st.payments_enabled;$('abManual').hidden=!man;
+  if(man){
+    const msg=`Bonjour, je viens de payer l'abonnement « ${plan.name} » (${usd(+plan.price_usd)}) pour la boutique « ${shop.name} » (code ${shop.id.slice(0,8)}). Voici la preuve de paiement :`;
+    $('abManual').innerHTML=`<div class="cart"><p style="margin-top:0"><b>Comment payer :</b> envoie <b>${usd(+plan.price_usd)}</b> (${fc(+plan.price_usd*rate)}) par Mobile Money${st.support_phone?` au <b>${esc(st.support_phone)}</b>`:''}, avec le motif <b>${esc(shop.name)}</b>.</p>${st.manual_note?`<p>${esc(st.manual_note)}</p>`:''}<p>Ensuite, envoie la preuve par WhatsApp : ton abonnement sera activé rapidement.</p>${st.support_whatsapp?`<a class="wa" href="${esc(waLink(st.support_whatsapp,msg))}" target="_blank" rel="noopener">Envoyer la preuve par WhatsApp</a>`:''}</div>`;
+  }
+  const SL={paid:'<span class="tag">Payé</span>',pending:'<span class="tag amb">En attente</span>',failed:'<span class="tag red">Échoué</span>'};
+  $('abHist').innerHTML=payments.length?payments.map(p=>`<div class="row"><div><b>${p.currency==='CDF'?fc(+p.amount):usd(+p.amount)}</b> ${SL[p.status]||''}<small>${dt(Date.parse(p.created_at))} · ${p.provider==='manuel'?'Activation manuelle':'Mobile Money '+esc(p.phone||'')} · ${p.period_days} jours</small>${p.message&&p.status==='failed'?`<small class="low">${esc(p.message)}</small>`:''}</div></div>`).join(''):'<p class="empty">Aucun paiement pour le moment.</p>';
+}
+const fnErr=async(error,data)=>{if(data?.error)return data.error;try{const j=await error?.context?.json?.();if(j?.error)return j.error}catch(e){}return navigator.onLine?'Le paiement n\'a pas pu démarrer. Réessaie.':'Pas de connexion internet.'};
+async function payNow(){
+  if(abBusy||!abData)return;const plan=abData.plans.find(p=>p.id===abPlan);if(!plan)return;
+  const phone=$('abPhone').value.trim();if(waNum(phone).length!==12)return flash('abMsg','Numéro invalide : exemple 0812345678.',false);
+  try{localStorage.setItem('poche-paytel',phone)}catch(e){}
+  abBusy=true;$('abGo').disabled=true;
+  try{
+    const {data,error}=await sb.functions.invoke('pay-init',{body:{shop_id:shop.id,plan_id:plan.id,phone,currency:abCur}});
+    if(error||data?.error)throw new Error(await fnErr(error,data));
+    const m=$('abMsg');m.className='msg ok';m.textContent=data.message+' En attente de confirmation…';
+    const t0=Date.now();let st='pending';
+    while(st==='pending'&&Date.now()-t0<4*60000){
+      await new Promise(r=>setTimeout(r,5000));
+      const r=await sb.functions.invoke('pay-check',{body:{payment_id:data.payment_id}});
+      if(r.error)continue;st=r.data.status;
+      if(r.data.shop){shop={...shop,...r.data.shop};cacheShops()}
+      if(st==='failed')throw new Error('Paiement non abouti'+(r.data.message?' : '+r.data.message:'.'));
+    }
+    if(st==='paid'){flash('abMsg','Paiement reçu, merci ! Ton abonnement est actif.');computePerms();render();kick()}
+    else flash('abMsg','Pas encore de confirmation. Si tu as payé, l\'abonnement s\'activera tout seul dans quelques minutes.',false);
+  }catch(e){flash('abMsg',e.message,false)}
+  abBusy=false;$('abGo').disabled=false;loadAbo(true);
+}
+$('abGo').onclick=payNow;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.plan){abPlan=d.plan;rAbo(true)}
+  if(d.abcur){abCur=d.abcur;rAbo(true)}
+  if(d.goabo)show('abonnement');
+});
+
 /* COMPTE */
 function rAcct(){
   const a=$('acct');if(!a)return;
   const n=queue.length,last=+(lsGet('poche-synced-'+ns)||0);
   if(ns==='local'){a.innerHTML=`<p>Les données restent sur ce téléphone uniquement.</p>${cloudOn?'<div class="form"><button type="button" class="full" id="acLogin">Se connecter pour synchroniser</button></div>':'<p class="note" style="text-align:left">La synchronisation n\'est pas encore configurée pour cette application.</p>'}`;return}
-  a.innerHTML=`<div class="row"><div><b>${esc(session?.user?.email||lsGet('poche-last-email')||'')}</b><small>Compte de la boutique</small></div></div>
+  a.innerHTML=`<div class="row"><div><b>${esc(shop?.name||'')}</b><small>${esc(session?.user?.email||lsGet('poche-last-email')||'')}</small></div><div class="actions"><button type="button" class="ghost" id="acShops">Changer de boutique</button></div></div>
 <div class="row"><div><b>${!navigator.onLine?'Hors connexion':syncing?'Synchronisation…':syncErr?'Erreur de synchronisation':'Synchronisé'}</b><small>${n?n+' modification(s) en attente d\'envoi':'Aucune modification en attente'}${last?' · dernier envoi '+dt(last):''}</small></div></div>
 <div class="form" style="margin-top:10px"><button type="button" id="acSync">Synchroniser maintenant</button><button type="button" class="ghost" id="acOut">Se déconnecter</button></div>`;
 }
 let outArmed=false;
+async function logout(){
+  try{await persist()}catch(x){}
+  try{await sb?.auth.signOut()}catch(x){}
+  try{for(const k of Object.keys(localStorage))if(/^poche-(last-user|last-email|shop-|shops-)/.test(k))localStorage.removeItem(k)}catch(x){}
+  location.reload();
+}
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='acSync'){if(!session)return showAuth('login');await sync();flash('acMsg',syncErr?'Échec : '+syncErr:'Synchronisation terminée.',!syncErr)}
   if(b.id==='acLogin')showAuth('login');
-  if(b.id==='acOut'){
-    if(!outArmed){outArmed=true;b.textContent=queue.length?'Confirmer ('+queue.length+' modification(s) non envoyée(s) seront perdues)':'Confirmer la déconnexion';b.className='danger';setTimeout(()=>{outArmed=false;rAcct()},5000);return}
-    try{await sb?.auth.signOut()}catch(x){}
-    try{await idb.set(ns,null)}catch(x){}
-    try{localStorage.removeItem('poche-last-user');localStorage.removeItem('poche-'+ns)}catch(x){}
-    location.reload();
+  if(b.id==='acShops')showShops();
+  if(b.id==='acOut'||b.id==='shopsOut'){
+    if(!outArmed){outArmed=true;b.textContent=queue.length?'Confirmer : '+queue.length+' modification(s) pas encore envoyée(s)':'Confirmer la déconnexion';b.className='danger';setTimeout(()=>{outArmed=false;rAcct();$('shopsOut').textContent='Se déconnecter';$('shopsOut').className=''},5000);return}
+    logout();
   }
 });
 
@@ -1022,7 +1166,7 @@ document.addEventListener('click',async e=>{
 let authMode='login';
 const AUTHTXT={
   login:['Connecte-toi au compte de ta boutique','Se connecter','Mot de passe'],
-  signup:['Crée le compte de ta boutique','Créer le compte','Choisis un mot de passe (6 caractères minimum)'],
+  signup:['Crée ton compte','Créer le compte','Choisis un mot de passe (6 caractères minimum)'],
   forgot:['Reçois un lien pour changer ton mot de passe','Envoyer le lien',''],
   reset:['Choisis ton nouveau mot de passe','Enregistrer le mot de passe','Nouveau mot de passe']
 };
@@ -1031,7 +1175,7 @@ function showAuth(m){
   $('auth').hidden=false;$('authSub').textContent=sub;$('auGo').textContent=go;$('auPwL').textContent=pw;
   $('auPwBox').hidden=m==='forgot';$('auEmailBox').hidden=m==='reset';
   $('auPw').autocomplete=m==='login'?'current-password':'new-password';
-  $('auSwitch').textContent=m==='login'?'Pas encore de compte ? Créer le compte de la boutique':'J\'ai déjà un compte : me connecter';
+  $('auSwitch').textContent=m==='login'?'Pas encore de compte ? Créer un compte (essai gratuit)':'J\'ai déjà un compte : me connecter';
   $('auForgot').hidden=m!=='login';$('auMsg').textContent='';
   if(!$('auEmail').value)$('auEmail').value=lsGet('poche-last-email')||'';
 }
@@ -1053,17 +1197,53 @@ $('authF').onsubmit=async e=>{
   }catch(err){flash('auMsg',frErr(err),false)}
   go.disabled=false;
 };
+
+/* BOUTIQUES */
+const uidNow=()=>session?.user?.id||lsGet('poche-last-user');
+function cacheShops(){try{const u=uidNow();if(!u)return;if(shop){const i=shops.findIndex(s=>s.id===shop.id);if(i>=0)shops[i]=shop;else shops.push(shop)}localStorage.setItem('poche-shops-'+u,JSON.stringify(shops))}catch(e){}}
+async function loadShops(){
+  const u=uidNow();
+  if(session&&navigator.onLine){const {data,error}=await sb.from('shops').select('*').eq('owner',session.user.id).order('created_at');if(!error){shops=data||[];cacheShops();return}}
+  try{shops=JSON.parse(localStorage.getItem('poche-shops-'+u)||'[]')}catch(e){shops=[]}
+}
+function stLabel(s){const o=shop;shop=s;const st=subState();shop=o;return st.k==='paid'?`<span class="tag">Active jusqu'au ${new Date(st.until).toLocaleDateString('fr-FR')}</span>`:st.k==='trial'?`<span class="tag amb">Essai : ${daysLeft(st.until)} j</span>`:st.k==='blocked'?'<span class="tag red">Suspendue</span>':'<span class="tag red">Expirée</span>'}
+function showShops(){
+  $('shopsBox').hidden=false;$('shopsMsg').textContent='';
+  $('shopsSub').textContent=shops.length?'Choisis la boutique à ouvrir sur ce téléphone':'Crée ta première boutique pour commencer';
+  $('shopsList').innerHTML=shops.map(s=>`<button type="button" class="shopb" data-shop="${esc(s.id)}"><span><b>${esc(s.name)}</b><small style="display:block;color:var(--mute)">${s.id===shop?.id?'Ouverte sur ce téléphone':'Créée le '+new Date(s.created_at).toLocaleDateString('fr-FR')}</small></span>${stLabel(s)}</button>`).join('');
+  $('shopNewNote').textContent=shops.length?'Chaque boutique a son propre stock, ses ventes et son abonnement.':'Ta première boutique commence avec un essai gratuit.';
+}
+$('shopNew').onsubmit=async e=>{
+  e.preventDefault();const name=$('shopName2').value.trim();if(!name||!sb||!session)return;
+  if(!navigator.onLine)return flash('shopsMsg','Connecte-toi à internet pour créer une boutique.',false);
+  const b=e.submitter||$('shopNew').querySelector('button');b.disabled=true;
+  const {data,error}=await sb.rpc('create_shop',{p_name:name});b.disabled=false;
+  if(error)return flash('shopsMsg',error.message||'Création impossible.',false);
+  $('shopName2').value='';shops.push(data);cacheShops();await openShop(data);
+};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.shop){const s=shops.find(x=>x.id===b.dataset.shop);if(s)openShop(s)}});
+async function openShop(s){
+  if(shop&&ns!=='local'){clearTimeout(saveT);await persist()}
+  shop=s;ns='shop-'+s.id;curEmp=null;abData=null;cart=[];acart=[];syncErr='';
+  try{localStorage.setItem('poche-shop-'+uidNow(),s.id)}catch(e){}
+  await restoreLocal();
+  $('shopsBox').hidden=true;$('pin').hidden=true;
+  settledOnce=true;computePerms();show('accueil');syncNote();subscribe();sync();
+}
 let entered=false;
 async function enter(){
   if(!session)return;
   try{localStorage.setItem('poche-last-user',session.user.id);localStorage.setItem('poche-last-email',session.user.email||'')}catch(e){}
-  $('auth').hidden=true;$('auPw').value='';
-  if(entered&&ns==='u-'+session.user.id){subscribe();kick();return}
-  entered=true;ns='u-'+session.user.id;me=session.user.id;online=true;
-  await restoreLocal();
-  settledOnce=true;computePerms();render();syncNote();
-  subscribe();sync();
+  $('auth').hidden=true;$('auPw').value='';me=session.user.id;online=true;
+  if(shop&&shop.owner&&shop.owner!==session.user.id){await persist();shop=null;entered=false;COLS.forEach(c=>S[c]={});queue=[]}
+  if(entered&&shop){subscribe();kick();return}
+  entered=true;
+  await loadShops();
+  const last=lsGet('poche-shop-'+session.user.id),pick=shops.find(s=>s.id===last)||(shops.length===1?shops[0]:null);
+  if(pick)await openShop(pick);else showShops();
 }
+const _cfgSubmit=$('fCfg').onsubmit;
+$('fCfg').onsubmit=async e=>{await _cfgSubmit(e);const n=cfg().nom;if(sb&&session&&shop&&n&&n!==shop.name&&navigator.onLine){const {error}=await sb.rpc('rename_shop',{p_shop:shop.id,p_name:n});if(!error){shop={...shop,name:n};cacheShops()}}};
 
 /* INSTALLATION SUR LE TÉLÉPHONE */
 let bip=null;
@@ -1083,13 +1263,13 @@ document.addEventListener('click',async e=>{
   if(b.id==='instGo'&&bip){bip.prompt();try{await bip.userChoice}catch(x){}bip=null;rInstall()}
   if(b.id==='instNo'){try{localStorage.setItem('poche-inst-off','1')}catch(x){}rInstall()}
 });
+const hadSW=!!navigator.serviceWorker?.controller;
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
   navigator.serviceWorker.register('sw.js').then(r=>{
     r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='activated'&&hadSW)$('upd').hidden=false})});
     setInterval(()=>r.update().catch(()=>{}),3600000);
   }).catch(()=>{});
 }
-const hadSW=!!navigator.serviceWorker?.controller;
 $('updGo').onclick=()=>location.reload();
 
 /* démarrage */
@@ -1105,8 +1285,9 @@ buildNav();render();rInstall();
   if(s){session=s;if(!$('auth').hidden&&authMode==='reset')return;await enter();return}
   const lastU=lsGet('poche-last-user');
   if(lastU){ // déjà connecté sur ce téléphone : on ouvre les données gardées, la synchro reprendra à la reconnexion
-    ns='u-'+lastU;me=lastU;entered=true;await restoreLocal();settledOnce=true;computePerms();render();syncNote();
-    if(navigator.onLine)showAuth('login');
+    await loadShops();const sid=lsGet('poche-shop-'+lastU),sh=shops.find(x=>x.id===sid);
+    if(sh){entered=true;me=lastU;shop=sh;ns='shop-'+sh.id;await restoreLocal();settledOnce=true;computePerms();render();syncNote()}
+    if(navigator.onLine||!sh)showAuth('login');
     return;
   }
   showAuth('login');

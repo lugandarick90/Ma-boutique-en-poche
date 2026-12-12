@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f5130">
+<title>Administration — Ma boutique en poche</title>
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf4e6,#140d07);--card:light-dark(#fff,#21160d);--ink:light-dark(#2b1a0e,#f6ead2);--mist:light-dark(#f5e6c8,#2c1f12);--line:light-dark(#ead8b5,#3d2b19);--gd:light-dark(#1f5130,#7fcf98);--red:light-dark(#b3261e,#ff8a75);--amb:light-dark(#8a5a10,#f2c25a);--mute:light-dark(#7a5a3a,#c9ad86)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Fraunces,Georgia,serif;font-weight:900;line-height:1.1;margin:0}
+h2{font-size:24px;margin:26px 0 12px}
+header{background:#1f5130;color:#fff6df;padding:calc(18px + env(safe-area-inset-top)) 0 18px}
+header h1{font-size:clamp(22px,4vw,32px);color:#fff6df}header p{margin:2px 0 0;color:#e8c77a;font-size:14px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+nav .in{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;max-width:1200px;margin:0 auto}
+nav button{background:transparent;color:var(--mute);box-shadow:none;flex:none;border-radius:999px}
+nav button[aria-selected=true]{background:#2b1a0e;color:#fbf4e6}
+button,input,select,textarea{font:inherit;font-size:16px;min-height:44px;border-radius:12px}
+input,select,textarea{width:100%;padding:8px 12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+button{border:0;padding:0 16px;background:#c2541c;color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #e8a317;outline-offset:2px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px;font-weight:500}
+main{padding:20px 0 60px}
+.view[hidden],[hidden]{display:none!important}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.kpi .big{font-size:30px;margin-top:4px}.kpi.hero{background:#c2541c;color:#fff;border:0}.kpi.hero label{color:#ffe3c4}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
+.full{grid-column:1/-1}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-size:13px;font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+small{color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:light-dark(#dcebdc,#18301f);color:var(--gd);white-space:nowrap}
+.tag.red{background:light-dark(#fde8e6,#3a1714);color:var(--red)}.tag.amb{background:light-dark(#fff2d9,#33260c);color:var(--amb)}
+.msg{min-height:22px;margin:10px 0;font-weight:600}.msg.err{color:var(--red)}.msg.ok{color:var(--gd)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.acts button{min-height:38px;padding:0 12px;font-size:14px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;margin:0;color:var(--ink)}.chk input{width:22px;min-height:22px}
+.login{max-width:420px;margin:40px auto}
+dialog{border:0;border-radius:20px;padding:20px;max-width:min(560px,94vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(5,20,12,.55)}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div><h1>Administration</h1><p>Ma boutique en poche · boutiques, abonnements et paiements</p></div><div class="acts"><span id="me" style="font-size:14px"></span><button type="button" class="ghost" id="out" hidden>Se déconnecter</button></div></div></header>
+<nav id="navWrap" hidden><div class="in" id="nav"></div></nav>
+<main class="wrap">
+
+<div id="vLogin" class="login card"><h2 style="margin-top:0">Connexion administrateur</h2>
+<form class="form" id="fLogin"><div class="full"><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required></div><div class="full"><label for="lPw">Mot de passe</label><input id="lPw" type="password" autocomplete="current-password" required></div><button class="full" type="submit">Se connecter</button></form>
+<div class="msg" id="lMsg"></div></div>
+
+<section class="view" id="v-stats" hidden>
+<div class="kpis" id="kpis"></div>
+<h2>Boutiques qui expirent dans les 7 jours</h2><div class="card scroll" id="soon"></div>
+</section>
+
+<section class="view" id="v-shops" hidden>
+<div class="form"><div><label for="sQ">Rechercher</label><input id="sQ" placeholder="Nom de boutique ou e-mail"></div><div><label for="sF">Statut</label><select id="sF"><option value="">Toutes</option><option value="trial">En essai</option><option value="paid">Payantes actives</option><option value="expired">Expirées</option><option value="blocked">Suspendues</option></select></div></div>
+<div class="card scroll"><table class="stack"><thead><tr><th>Boutique</th><th>Propriétaire</th><th>Statut</th><th>Fin</th><th></th></tr></thead><tbody id="sList"></tbody></table></div>
+</section>
+
+<section class="view" id="v-payments" hidden>
+<div class="card scroll"><table class="stack"><thead><tr><th>Date</th><th>Boutique</th><th>Mode</th><th class="n">Montant</th><th>Statut</th></tr></thead><tbody id="pList"></tbody></table></div>
+</section>
+
+<section class="view" id="v-plans" hidden>
+<p>Les clients voient seulement les formules <b>actives</b>. Le prix est en dollars ; l'équivalent en francs utilise le taux des réglages.</p>
+<div id="plList"></div>
+<div class="card"><h2 style="margin-top:0">Nouvelle formule</h2>
+<form class="form" id="fPlan"><div><label for="npId">Code (minuscules, ex. trimestriel)</label><input id="npId" pattern="[a-z0-9-]{2,30}" required></div><div><label for="npName">Nom</label><input id="npName" required></div><div><label for="npPrice">Prix ($)</label><input id="npPrice" type="number" min="0.01" step="0.01" required inputmode="decimal"></div><div><label for="npDays">Durée (jours)</label><input id="npDays" type="number" min="1" max="1100" required inputmode="numeric"></div><div class="full"><label for="npDesc">Description</label><input id="npDesc"></div><button type="submit">Ajouter</button></form></div>
+<div class="msg" id="plMsg"></div>
+</section>
+
+<section class="view" id="v-settings" hidden>
+<div class="card"><form class="form" id="fSet">
+<div><label for="stTrial">Jours d'essai gratuit (1re boutique d'un compte)</label><input id="stTrial" type="number" min="0" max="365" inputmode="numeric"></div>
+<div><label for="stRate">Taux : FC pour 1 $</label><input id="stRate" type="number" min="1" inputmode="numeric"></div>
+<div class="full"><label class="chk"><input type="checkbox" id="stPay"> Paiement automatique Mobile Money (FlexPay) activé</label><small>Coche seulement quand les clés FlexPay sont enregistrées sur le serveur. Sinon, les clients voient les consignes de paiement manuel ci-dessous.</small></div>
+<div><label for="stPhone">Numéro Mobile Money pour le paiement manuel</label><input id="stPhone" inputmode="tel"></div>
+<div><label for="stWa">WhatsApp du service client</label><input id="stWa" inputmode="tel"></div>
+<div class="full"><label for="stNote">Consignes de paiement manuel</label><textarea id="stNote" rows="3"></textarea></div>
+<button type="submit">Enregistrer</button></form>
+<div class="msg" id="stMsg"></div></div>
+</section>
+
+</main>
+
+<dialog id="dlg"><h2 style="margin-top:0" id="dT"></h2><div id="dB"></div><div class="msg" id="dMsg"></div></dialog>
+
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=n=>'$'+(+n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fd=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'—';
+const fdt=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const flash=(id,t,ok=true)=>{const m=$(id);m.className='msg '+(ok?'ok':'err');m.textContent=t};
+const C=window.POCHE_CONFIG||{};
+if(!C.supabaseUrl||!window.supabase){$('vLogin').innerHTML='<p>Remplis d\'abord <b>config.js</b> avec l\'adresse et la clé publique Supabase.</p>';throw 0}
+const sb=supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
+let D={shops:[],payments:[],plans:[],settings:{}},view='stats';
+const VIEWS=[['stats','Tableau de bord'],['shops','Boutiques'],['payments','Paiements'],['plans','Formules et prix'],['settings','Réglages']];
+const state=s=>{const now=Date.now(),t=Date.parse(s.trial_ends),p=s.paid_until?Date.parse(s.paid_until):0;if(s.blocked)return 'blocked';if(p>now&&p>=t)return 'paid';if(t>now)return 'trial';return 'expired'};
+const endOf=s=>Math.max(Date.parse(s.trial_ends)||0,s.paid_until?Date.parse(s.paid_until):0);
+const TAG={paid:'<span class="tag">Payante</span>',trial:'<span class="tag amb">Essai</span>',expired:'<span class="tag red">Expirée</span>',blocked:'<span class="tag red">Suspendue</span>'};
+
+async function load(){
+  const [s,p,pl,st]=await Promise.all([
+    sb.from('shops').select('*').order('created_at',{ascending:false}),
+    sb.from('payments').select('*').order('created_at',{ascending:false}).limit(500),
+    sb.from('plans').select('*').order('sort'),
+    sb.from('app_settings').select('*').eq('id',1).single()]);
+  const e=s.error||p.error||pl.error||st.error;if(e)throw e;
+  D={shops:s.data,payments:p.data,plans:pl.data,settings:st.data};render();
+}
+function show(v){view=v;document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='v-'+v);render()}
+function render(){({stats:rStats,shops:rShops,payments:rPay,plans:rPlans,settings:rSet})[view]()}
+const shopName=id=>D.shops.find(s=>s.id===id)?.name||'—';
+
+function rStats(){
+  const c={trial:0,paid:0,expired:0,blocked:0};D.shops.forEach(s=>c[state(s)]++);
+  const paid=D.payments.filter(p=>p.status==='paid'),m30=Date.now()-30*864e5;
+  const rev30=paid.filter(p=>Date.parse(p.paid_at||p.created_at)>m30).reduce((a,p)=>a+(+p.amount_usd),0),revAll=paid.reduce((a,p)=>a+(+p.amount_usd),0);
+  const K=[['Revenus des 30 derniers jours',usd(rev30),1],['Boutiques',D.shops.length],['Payantes actives',c.paid],['En essai',c.trial],['Expirées',c.expired],['Revenus totaux',usd(revAll)]];
+  $('kpis').innerHTML=K.map(([l,v,h])=>`<div class="kpi ${h?'hero':''}"><label>${l}</label><div class="big">${v}</div></div>`).join('');
+  const soon=D.shops.filter(s=>['paid','trial'].includes(state(s))&&endOf(s)-Date.now()<7*864e5).sort((a,b)=>endOf(a)-endOf(b));
+  $('soon').innerHTML=soon.length?`<table><tbody>${soon.map(s=>`<tr><td><b>${esc(s.name)}</b><br><small>${esc(s.owner_email)}</small></td><td>${TAG[state(s)]}</td><td>${fd(endOf(s))}</td><td><button type="button" data-ext="${esc(s.id)}">Prolonger</button></td></tr>`).join('')}</tbody></table>`:'<p><small>Aucune.</small></p>';
+}
+function rShops(){
+  const q=$('sQ').value.trim().toLowerCase(),f=$('sF').value;
+  const L=D.shops.filter(s=>(!q||s.name.toLowerCase().includes(q)||s.owner_email.toLowerCase().includes(q))&&(!f||state(s)===f));
+  $('sList').innerHTML=L.length?L.map(s=>`<tr><td><b>${esc(s.name)}</b><br><small>Créée le ${fd(s.created_at)} · code ${esc(s.id.slice(0,8))}</small>${s.admin_note?`<br><small>${esc(s.admin_note)}</small>`:''}</td><td>${esc(s.owner_email)}</td><td>${TAG[state(s)]}</td><td>${fd(endOf(s))}</td><td><div class="acts"><button type="button" data-ext="${esc(s.id)}">Prolonger</button><button type="button" class="ghost" data-edit="${esc(s.id)}">Modifier</button></div></td></tr>`).join(''):'<tr><td colspan="5"><small>Aucune boutique.</small></td></tr>';
+}
+$('sQ').oninput=rShops;$('sF').onchange=rShops;
+function rPay(){
+  const ST={paid:'<span class="tag">Payé</span>',pending:'<span class="tag amb">En attente</span>',failed:'<span class="tag red">Échoué</span>'};
+  $('pList').innerHTML=D.payments.length?D.payments.map(p=>`<tr><td>${fdt(p.created_at)}</td><td>${esc(shopName(p.shop_id))}</td><td>${p.provider==='manuel'?'Manuel':'Mobile Money '+esc(p.phone)}${p.message?`<br><small>${esc(p.message)}</small>`:''}</td><td class="n">${p.currency==='CDF'?Math.round(p.amount).toLocaleString('fr-FR')+' FC':usd(p.amount)}<br><small>${p.period_days} j</small></td><td>${ST[p.status]||esc(p.status)}</td></tr>`).join(''):'<tr><td colspan="5"><small>Aucun paiement.</small></td></tr>';
+}
+function rPlans(){
+  $('plList').innerHTML=D.plans.map(p=>`<div class="card"><form class="form" data-plan="${esc(p.id)}"><div><label>Nom (${esc(p.id)})</label><input name="name" value="${esc(p.name)}" required></div><div><label>Prix ($)</label><input name="price_usd" type="number" min="0.01" step="0.01" value="${esc(p.price_usd)}" required inputmode="decimal"></div><div><label>Durée (jours)</label><input name="period_days" type="number" min="1" max="1100" value="${esc(p.period_days)}" required inputmode="numeric"></div><div><label>Ordre</label><input name="sort" type="number" value="${esc(p.sort)}" inputmode="numeric"></div><div class="full"><label>Description</label><input name="description" value="${esc(p.description)}"></div><label class="chk"><input type="checkbox" name="active" ${p.active?'checked':''}> Active (visible par les clients)</label><button type="submit">Enregistrer</button></form></div>`).join('');
+}
+$('plList').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,id=f.dataset.plan,v=Object.fromEntries(new FormData(f));
+  const row={name:v.name.trim(),description:(v.description||'').trim(),price_usd:+v.price_usd,period_days:+v.period_days,sort:+v.sort||0,active:!!f.elements.active.checked};
+  const {error}=await sb.from('plans').update(row).eq('id',id);
+  flash('plMsg',error?error.message:'Formule « '+row.name+' » enregistrée.',!error);if(!error)load();
+});
+$('fPlan').onsubmit=async e=>{e.preventDefault();
+  const row={id:$('npId').value.trim(),name:$('npName').value.trim(),price_usd:+$('npPrice').value,period_days:+$('npDays').value,description:$('npDesc').value.trim(),active:false,sort:D.plans.length+1};
+  const {error}=await sb.from('plans').insert(row);flash('plMsg',error?error.message:'Formule ajoutée (inactive) : vérifie-la puis active-la.',!error);if(!error){$('fPlan').reset();load()}};
+function rSet(){const s=D.settings;$('stTrial').value=s.trial_days;$('stRate').value=s.usd_to_cdf;$('stPay').checked=s.payments_enabled;$('stPhone').value=s.support_phone;$('stWa').value=s.support_whatsapp;$('stNote').value=s.manual_note}
+$('fSet').onsubmit=async e=>{e.preventDefault();
+  const row={trial_days:+$('stTrial').value||0,usd_to_cdf:+$('stRate').value||2800,payments_enabled:$('stPay').checked,support_phone:$('stPhone').value.trim(),support_whatsapp:$('stWa').value.trim(),manual_note:$('stNote').value.trim()};
+  const {error}=await sb.from('app_settings').update(row).eq('id',1);flash('stMsg',error?error.message:'Réglages enregistrés.',!error);if(!error)load()};
+
+/* dialogues : prolonger / modifier */
+function dlg(title,html){$('dT').textContent=title;$('dB').innerHTML=html;$('dMsg').textContent='';$('dlg').showModal()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.v)show(d.v);
+  if(d.close)$('dlg').close();
+  if(d.ext){const s=D.shops.find(x=>x.id===d.ext);
+    dlg('Prolonger : '+s.name,`<p>Fin actuelle : <b>${fd(endOf(s))}</b>. La durée s'ajoute à partir de la date la plus tardive entre aujourd'hui et la fin actuelle.</p>
+<form class="form" id="fExt" data-shop="${esc(s.id)}"><div class="full"><label for="xPlan">Formule</label><select id="xPlan"><option value="">Durée libre</option>${D.plans.map(p=>`<option value="${esc(p.id)}" data-days="${p.period_days}" data-price="${p.price_usd}">${esc(p.name)} · ${p.period_days} j · ${usd(p.price_usd)}</option>`).join('')}</select></div>
+<div><label for="xDays">Jours</label><input id="xDays" type="number" min="1" max="1100" value="30" required inputmode="numeric"></div><div><label for="xAmt">Montant reçu ($)</label><input id="xAmt" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
+<div class="full"><label for="xNote">Note (ex. réf. M-Pesa)</label><input id="xNote"></div><button type="submit">Prolonger</button><button type="button" class="ghost" data-close="1">Annuler</button></form>`);
+    $('xPlan').onchange=()=>{const o=$('xPlan').selectedOptions[0];if(o.dataset.days){$('xDays').value=o.dataset.days;$('xAmt').value=o.dataset.price}};}
+  if(d.edit){const s=D.shops.find(x=>x.id===d.edit);const pu=s.paid_until?new Date(s.paid_until):null;
+    dlg('Modifier : '+s.name,`<form class="form" id="fEdit" data-shop="${esc(s.id)}"><div class="full"><label for="eUntil">Abonnement payé jusqu'au (vide = aucun)</label><input id="eUntil" type="date" value="${pu?pu.toISOString().slice(0,10):''}"></div>
+<label class="chk full"><input type="checkbox" id="eBlock" ${s.blocked?'checked':''}> Suspendre la boutique (lecture seule)</label><div class="full"><label for="eNote">Note interne</label><input id="eNote" value="${esc(s.admin_note)}"></div><button type="submit">Enregistrer</button><button type="button" class="ghost" data-close="1">Annuler</button></form>`);}
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id==='fExt'){e.preventDefault();const sid=e.target.dataset.shop;
+    const {error}=await sb.rpc('admin_extend_shop',{p_shop:sid,p_days:+$('xDays').value,p_plan:$('xPlan').value||null,p_amount_usd:+$('xAmt').value||0,p_note:$('xNote').value.trim()});
+    if(error)return flash('dMsg',error.message,false);$('dlg').close();await load();}
+  if(e.target.id==='fEdit'){e.preventDefault();const sid=e.target.dataset.shop,v=$('eUntil').value;
+    const {error}=await sb.rpc('admin_update_shop',{p_shop:sid,p_paid_until:v?new Date(v+'T23:59:59').toISOString():null,p_blocked:$('eBlock').checked,p_note:$('eNote').value.trim()});
+    if(error)return flash('dMsg',error.message,false);$('dlg').close();await load();}
+});
+
+/* connexion */
+async function enter(session){
+  const {data:isA,error}=await sb.rpc('is_admin');
+  if(error||!isA){flash('lMsg','Ce compte n\'est pas administrateur. Ajoute-le dans la table app_admins (voir README).',false);await sb.auth.signOut();return}
+  $('vLogin').hidden=true;$('navWrap').hidden=false;$('out').hidden=false;$('me').textContent=session.user.email;
+  $('nav').innerHTML=VIEWS.map(([v,l])=>`<button type="button" data-v="${v}" aria-selected="${v===view}">${l}</button>`).join('');
+  try{await load();show(view)}catch(e){flash('lMsg',e.message,false)}
+}
+$('fLogin').onsubmit=async e=>{e.preventDefault();const {data,error}=await sb.auth.signInWithPassword({email:$('lEmail').value.trim(),password:$('lPw').value});if(error)return flash('lMsg',error.message==='Invalid login credentials'?'E-mail ou mot de passe incorrect.':error.message,false);enter(data.session)};
+$('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+sb.auth.getSession().then(({data})=>{if(data.session)enter(data.session)});
+}
+</script>
+</body>
+</html>
