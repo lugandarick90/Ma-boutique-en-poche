@@ -7,7 +7,7 @@ clients, stock, achats, charges, résultats, rapport du jour, factures WhatsApp,
 - **Plusieurs boutiques** : chaque commerçant crée son compte et ses boutiques (succursales).
   Chaque boutique a son stock, ses ventes et son abonnement. Les données sont séparées par
   les règles de sécurité de la base (un commerçant ne voit jamais les données d'un autre).
-- **Abonnement** : la première boutique d'un compte a un essai gratuit (14 jours par défaut).
+- **Abonnement** : la première boutique d'un compte a un essai gratuit de 12 jours.
   À l'expiration, la boutique passe en lecture seule (consultation et export possibles,
   plus de ventes) jusqu'au paiement. La règle est appliquée par le serveur, pas seulement par l'appli.
 - **Paiement** : automatique par Mobile Money via FlexPay (M-Pesa, Airtel Money, Orange Money,
@@ -40,8 +40,8 @@ clients, stock, achats, charges, résultats, rapport du jour, factures WhatsApp,
 1. Ouvrir l'application et créer ton compte (avec ton e-mail).
 2. Dans **SQL Editor**, lancer (avec ton e-mail) :
    `insert into public.app_admins (user_id) select id from auth.users where email = 'ton-email@exemple.com';`
-3. Ouvrir `admin.html`, se connecter : fixer les **prix** dans « Formules et prix », puis les **activer**
-   (les formules d'exemple sont inactives), et remplir les **Réglages** (essai, taux, numéro de paiement, WhatsApp).
+3. Ouvrir `admin.html`, se connecter et remplir les **Réglages** (taux, numéro de paiement, WhatsApp).
+   Les formules sont déjà prêtes : **Mensuel 10 $** (30 jours) et **Annuel 100 $** (365 jours) ; essai gratuit : **12 jours**.
 
 ### 3. Paiement automatique FlexPay (quand tu as ton compte marchand)
 1. Ouvrir un compte marchand sur flexpay.cd : tu reçois un **code marchand** et un **jeton (token)**.

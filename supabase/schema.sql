@@ -20,7 +20,7 @@ $$;
 -- ---------- Réglages généraux ----------
 create table if not exists public.app_settings (
   id               int primary key default 1 check (id = 1),
-  trial_days       int     not null default 14 check (trial_days between 0 and 365),
+  trial_days       int     not null default 12 check (trial_days between 0 and 365),
   payments_enabled boolean not null default false,   -- true quand FlexPay est configuré
   usd_to_cdf       numeric not null default 2800 check (usd_to_cdf > 0),
   support_phone    text    not null default '',       -- numéro Mobile Money pour le paiement manuel
@@ -44,10 +44,10 @@ create table if not exists public.plans (
   active      boolean not null default false,
   sort        int     not null default 0
 );
--- Exemples INACTIFS : fixe tes prix puis active-les dans admin.html.
+-- Formules de départ (modifiables ensuite dans admin.html).
 insert into public.plans (id, name, description, price_usd, period_days, active, sort) values
-  ('mensuel', 'Mensuel', 'Une boutique, 1 mois', 10, 30, false, 1),
-  ('annuel',  'Annuel',  'Une boutique, 12 mois', 100, 365, false, 2)
+  ('mensuel', 'Mensuel', 'Une boutique, 1 mois', 10, 30, true, 1),
+  ('annuel',  'Annuel',  'Une boutique, 12 mois · 2 mois offerts', 100, 365, true, 2)
 on conflict (id) do nothing;
 alter table public.plans enable row level security;
 drop policy if exists plans_read on public.plans;
