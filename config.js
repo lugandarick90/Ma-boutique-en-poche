@@ -3,6 +3,6 @@
    La clé « anon » est faite pour être publique : la sécurité vient des règles RLS de supabase/schema.sql.
    Laisse vide pour utiliser l'application sans compte (données sur le téléphone uniquement). */
 window.POCHE_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseUrl: 'https://ooflijubvvmfxhcbkvef.supabase.co',
+  supabaseAnonKey: 'sb_publishable_Bfvdd4wrGvIJZRoTmcZYMw_uE6Zo-3U'
 };
