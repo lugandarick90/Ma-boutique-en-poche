@@ -369,6 +369,8 @@ dialog::backdrop{background:rgba(5,20,12,.55);backdrop-filter:blur(3px)}
 <div class="msg" id="gMsg"></div>
 </div>
 <div>
+<h2 style="margin-top:0">Installer l'application</h2>
+<div id="instP" class="cart bak" style="margin:0 0 22px"></div>
 <h2 style="margin-top:0">Compte et synchronisation</h2>
 <div id="acct"></div>
 <div class="msg" id="acMsg"></div>
@@ -1249,12 +1251,21 @@ $('fCfg').onsubmit=async e=>{await _cfgSubmit(e);const n=cfg().nom;if(sb&&sessio
 let bip=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=/android/i.test(navigator.userAgent);
+const inAppUA=/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(navigator.userAgent);
+let bipWait=false;setTimeout(()=>{bipWait=true;rInstall()},4000);
+const APPURL=location.href.split('#')[0];
+function instHelp(){
+  if(bip)return `<span><b>Installe l'application</b> sur ton téléphone pour l'ouvrir comme une vraie appli, même sans internet.</span><span class="actions"><button type="button" id="instGo">Installer</button><button type="button" class="ghost" id="instNo">Plus tard</button></span>`;
+  if(isIOS)return `<span><b>Installer sur iPhone :</b> ouvre cette page dans <b>Safari</b>, touche le bouton <b>Partager</b> (carré avec une flèche), puis <b>« Sur l'écran d'accueil »</b>.</span><span class="actions"><button type="button" class="ghost" id="instCopy">Copier le lien</button><button type="button" class="ghost" id="instNo">Compris</button></span>`;
+  if(isAndroid)return `<span><b>Installer sur Android :</b> ${inAppUA?'cette page est ouverte dans une autre application. ':''}Touche <b>⋮</b> en haut à droite puis <b>« Ouvrir dans Chrome »</b>. Ensuite, dans Chrome, touche <b>⋮</b> puis <b>« Installer l'application »</b> (ou « Ajouter à l'écran d'accueil »).</span><span class="actions"><button type="button" class="ghost" id="instCopy">Copier le lien</button><button type="button" class="ghost" id="instNo">Compris</button></span>`;
+  return '';
+}
 function rInstall(){
   const box=$('inst');let off=false;try{off=localStorage.getItem('poche-inst-off')==='1'}catch(e){}
-  if(standalone()||off||(!bip&&!isIOS)){box.hidden=true;return}
-  box.hidden=false;
-  box.innerHTML=bip?`<span><b>Installe l'application</b> sur ton téléphone pour l'ouvrir comme une vraie appli, même sans internet.</span><span class="actions"><button type="button" id="instGo">Installer</button><button type="button" class="ghost" id="instNo">Plus tard</button></span>`
-   :`<span><b>Installer sur iPhone :</b> ouvre cette page dans Safari, touche le bouton <b>Partager</b> (carré avec une flèche), puis <b>« Sur l'écran d'accueil »</b>.</span><span class="actions"><button type="button" class="ghost" id="instNo">Compris</button></span>`;
+  const h=standalone()?'':(bip||isIOS||(isAndroid&&bipWait))?instHelp():'';
+  box.hidden=!h||off;box.innerHTML=h;
+  const ph=$('instP');if(ph){ph.hidden=standalone();ph.innerHTML=standalone()?'':(instHelp()||'<span>Ouvre ce lien sur ton téléphone pour installer l\'application.</span>').replace(/<button type="button" class="ghost" id="instNo">[^<]*<\/button>|<button type="button" class="ghost" id="instNo">Plus tard<\/button>/,'')}
 }
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;rInstall()});
 addEventListener('appinstalled',()=>{bip=null;rInstall()});
@@ -1262,6 +1273,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='instGo'&&bip){bip.prompt();try{await bip.userChoice}catch(x){}bip=null;rInstall()}
   if(b.id==='instNo'){try{localStorage.setItem('poche-inst-off','1')}catch(x){}rInstall()}
+  if(b.id==='instCopy'){try{await navigator.clipboard.writeText(APPURL);b.textContent='Lien copié !'}catch(x){b.textContent=APPURL}}
 });
 const hadSW=!!navigator.serviceWorker?.controller;
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
@@ -1271,6 +1283,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   }).catch(()=>{});
 }
 $('updGo').onclick=()=>location.reload();
+matchMedia('(display-mode: standalone)').addEventListener?.('change',rInstall);
 
 /* démarrage */
 buildNav();render();rInstall();

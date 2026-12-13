@@ -1,6 +1,6 @@
 /* Mode hors connexion : l'application s'ouvre et fonctionne sans internet.
    Change VERSION à chaque mise en ligne pour que les téléphones reçoivent la nouvelle version. */
-const VERSION = 'poche-2026-12-13-2';
+const VERSION = 'poche-2026-12-13-3';
 const SHELL = ['./', 'index.html', 'config.js', 'vendor/supabase.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 const FONTS = 'poche-fonts';
