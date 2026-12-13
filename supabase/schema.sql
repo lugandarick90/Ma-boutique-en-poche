@@ -239,5 +239,16 @@ grant execute on function public.admin_update_shop(uuid, timestamptz, boolean, t
 grant execute on function public.create_shop(text) to authenticated;
 grant execute on function public.rename_shop(uuid, text) to authenticated;
 
+-- ---------- Droits d'accès aux tables (indispensable sur les nouveaux projets Supabase) ----------
+-- Les règles RLS ci-dessus décident ensuite QUI voit QUOI.
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update on public.docs to authenticated;
+grant select on public.shops, public.payments, public.app_settings to authenticated;
+grant update on public.app_settings to authenticated;
+grant select, insert, update, delete on public.plans to authenticated;
+grant all on public.docs, public.shops, public.payments, public.plans, public.app_settings, public.app_admins to service_role;
+grant execute on function public.is_admin(), public.owns_shop(uuid), public.can_write_shop(uuid),
+  public.shop_is_active(public.shops) to anon, authenticated, service_role;
+
 -- ---------- Après avoir créé TON compte dans l'application, deviens administrateur : ----------
 -- insert into public.app_admins (user_id) select id from auth.users where email = 'ton-email@exemple.com';

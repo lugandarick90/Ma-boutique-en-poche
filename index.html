@@ -551,7 +551,7 @@ async function sync(){
     const sr=await sb.from('shops').select('*').eq('id',shop.id).maybeSingle();if(sr.data){shop=sr.data;cacheShops()}
     if(ch)schedule();computePerms();render();
     syncErr='';try{localStorage.setItem('poche-synced-'+ns,String(Date.now()))}catch(e){}
-  }catch(e){syncErr=(e?.code==='42501'||/row-level security/i.test(e?.message||''))?'abonnement expiré : paye pour envoyer tes nouvelles opérations':((e&&e.message)||'réseau indisponible')}
+  }catch(e){const m=e?.message||'';syncErr=/row-level security/i.test(m)?(subOK()?'accès refusé par le serveur':'abonnement expiré : paye pour envoyer tes nouvelles opérations'):/permission denied/i.test(m)?'droits d\'accès manquants sur le serveur ('+m+')':(m||'réseau indisponible')}
   syncing=false;syncNote();
   if(queue.length&&!syncErr)kick();
 }
@@ -1075,7 +1075,7 @@ async function loadAbo(force){
       sb.from('plans').select('*').eq('active',true).order('sort'),
       sb.from('payments').select('*').eq('shop_id',shop.id).order('created_at',{ascending:false}).limit(30)
     ]);
-    abData={settings:st.data||{},plans:pl.data||[],payments:py.data||[]};
+    abData={settings:st.data||{},plans:pl.data||[],payments:py.data||[],err:(st.error||pl.error||py.error)?.message||''};
     if(!abPlan||!abData.plans.some(p=>p.id===abPlan))abPlan=abData.plans[0]?.id||null;
   }catch(e){}
   if(view==='abonnement')rAbo(true);
@@ -1090,7 +1090,7 @@ function rAbo(fromLoad){
   if(!navigator.onLine&&!abData){$('abPlans').innerHTML='<p class="empty">Connecte-toi à internet pour voir les formules.</p>';$('abPay').hidden=$('abManual').hidden=true;$('abHist').innerHTML='';return}
   if(!abData){$('abPlans').innerHTML='<p class="empty">Chargement…</p>';return}
   const {settings:st,plans,payments}=abData,rate=+st.usd_to_cdf||2800;
-  $('abPlans').innerHTML=plans.length?plans.map(p=>`<button type="button" class="plan" data-plan="${esc(p.id)}" aria-pressed="${p.id===abPlan}"><span><b>${esc(p.name)}</b><small style="display:block;color:var(--mute)">${esc(p.description||'')} · ${p.period_days} jours</small></span><span style="text-align:right"><b class="big">${usd(+p.price_usd)}</b><small style="display:block;color:var(--mute)">${fc(+p.price_usd*rate)}</small></span></button>`).join(''):'<p class="empty">Aucune formule disponible pour le moment. Contacte le service client.</p>';
+  $('abPlans').innerHTML=plans.length?plans.map(p=>`<button type="button" class="plan" data-plan="${esc(p.id)}" aria-pressed="${p.id===abPlan}"><span><b>${esc(p.name)}</b><small style="display:block;color:var(--mute)">${esc(p.description||'')} · ${p.period_days} jours</small></span><span style="text-align:right"><b class="big">${usd(+p.price_usd)}</b><small style="display:block;color:var(--mute)">${fc(+p.price_usd*rate)}</small></span></button>`).join(''):(abData.err?'<p class="empty low">Impossible de charger les formules : '+esc(abData.err)+'</p>':'<p class="empty">Aucune formule disponible pour le moment. Contacte le service client.</p>');
   const plan=plans.find(p=>p.id===abPlan);
   $('abPay').hidden=!plan||!st.payments_enabled;
   $('abCur').innerHTML=[['USD','Dollars ($)'],['CDF','Francs (FC)']].map(([k,l])=>`<button type="button" data-abcur="${k}" aria-pressed="${k===abCur}">${l}</button>`).join('');
