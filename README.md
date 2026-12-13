@@ -61,6 +61,11 @@ Les adresses et champs FlexPay utilisés viennent de la bibliothèque libre `@ng
 vérifie-les avec la documentation marchande que FlexPay te donnera. Chaque paiement est revérifié
 auprès de FlexPay (montant et devise compris) avant de prolonger un abonnement.
 
+## Trésorerie et production
+
+- **Trésorerie** (menu Plus) : solde de chaque caisse (dollars, francs, M-Pesa, Airtel, Orange, banque), calculé à partir des ventes, encaissements, achats, paiements fournisseurs, charges et fabrications. On y saisit aussi le solde de départ, les apports et retraits, les transferts et changes entre caisses, et le comptage de caisse (l'écart est ajusté). On y gère enfin les échéances à payer (mensuelles possibles), qui deviennent des charges une fois payées, et une prévision sur 4 semaines.
+- **Production** (menu Plus) : dans Stock, choisis le type « Matière première » ou « Produit fabriqué ». La fiche de fabrication donne, pour une fournée, la quantité obtenue, les matières premières et les autres coûts, puis calcule le coût de revient. Une fabrication sort les matières du stock, ajoute les produits finis au coût moyen et note les pertes. Les autres coûts sortent de la caisse choisie.
+
 ## Installer sur un téléphone
 - **Android (Chrome)** : ouvrir le lien, puis « Installer » (bandeau ou menu ⋮).
 - **iPhone (Safari)** : Partager → « Sur l'écran d'accueil ».
