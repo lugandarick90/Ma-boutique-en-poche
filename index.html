@@ -1114,6 +1114,11 @@ async function payNow(){
   abBusy=true;$('abGo').disabled=true;
   try{
     const {data,error}=await sb.functions.invoke('pay-init',{body:{shop_id:shop.id,plan_id:plan.id,phone,currency:abCur}});
+    if(error&&!data?.error&&(error.context?.status===404||error.name==='FunctionsFetchError'||error.name==='FunctionsRelayError')&&navigator.onLine){
+      // Fonction de paiement pas encore installée sur le serveur : on bascule sur le paiement manuel.
+      abData.settings.payments_enabled=false;rAbo(true);
+      throw new Error('Le paiement automatique n\'est pas encore disponible. Utilise le paiement manuel ci-dessus.');
+    }
     if(error||data?.error)throw new Error(await fnErr(error,data));
     const m=$('abMsg');m.className='msg ok';m.textContent=data.message+' En attente de confirmation…';
     const t0=Date.now();let st='pending';
